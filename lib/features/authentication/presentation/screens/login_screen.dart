@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
+import '../../../../core/widgets/app_notification.dart';
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -130,7 +131,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 12),
 
                   ElevatedButton(
-                    onPressed: () async {
+
+onPressed: () async {
   if (!_formKey.currentState!.validate()) return;
 
   try {
@@ -141,29 +143,70 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Login successful!'),
-      ),
+    AppNotification.show(
+      context,
+      message: 'Welcome back! Login successful.',
+      type: NotificationType.success,
     );
+
   } on FirebaseAuthException catch (e) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(e.message ?? 'Login failed. Please try again.'),
-      ),
+    AppNotification.show(
+      context,
+      message: e.code == 'wrong-password' ||
+              e.code == 'invalid-credential'
+          ? 'Incorrect email or password. Please try again.'
+          : 'Login failed. Please try again.',
+      type: NotificationType.error,
     );
+
   } catch (e) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Something went wrong. Please try again.'),
-      ),
+    AppNotification.show(
+      context,
+      message: 'Something went wrong. Please try again.',
+      type: NotificationType.error,
     );
   }
 },
+
+
+//                     onPressed: () async {
+//   if (!_formKey.currentState!.validate()) return;
+
+//   try {
+//     await ref.read(authRepositoryProvider).signIn(
+//       email: _emailController.text.trim(),
+//       password: _passwordController.text,
+//     );
+
+//     if (!mounted) return;
+
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       const SnackBar(
+//         content: Text('Login successful!'),
+//       ),
+//     );
+//   } on FirebaseAuthException catch (e) {
+//     if (!mounted) return;
+
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       SnackBar(
+//         content: Text(e.message ?? 'Login failed. Please try again.'),
+//       ),
+//     );
+//   } catch (e) {
+//     if (!mounted) return;
+
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       const SnackBar(
+//         content: Text('Something went wrong. Please try again.'),
+//       ),
+//     );
+//   }
+// },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),

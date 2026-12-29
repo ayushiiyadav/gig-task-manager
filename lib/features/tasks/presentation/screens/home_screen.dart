@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/task_providers.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../domain/entities/task.dart';
+import 'package:intl/intl.dart';
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -16,6 +17,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {  
   String selectedFilter = 'All';
   TaskPriority? selectedPriority;
+  String searchQuery = '';
   List<Task> filterTasks(List<Task> tasks) {
   return tasks.where((Task task) {
     if (selectedFilter == 'Pending' && task.isCompleted) return false;
@@ -25,7 +27,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         task.priority != selectedPriority) {
       return false;
     }
-
+if (!task.title.toLowerCase().contains(searchQuery.toLowerCase())) {
+  return false;
+}
     return true;
   }).toList();
 }
@@ -33,7 +37,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final tasksAsync = ref.watch(tasksProvider);
     //final user = ref.watch(authStateProvider).value;
-
+final name = ref.watch(userNameProvider).value;
+final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -64,31 +69,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Welcome!',
+                  name == null || name.isEmpty ? 'Welcome!' : 'Welcome, $name',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 12),
 
-                Row(
-                  children: [
-                    _buildSummaryCard(
-                      'Total Tasks',
-                      tasks.length.toString(),
-                      Colors.deepPurple,
-                    ),
-                    const SizedBox(width: 12),
-                    _buildSummaryCard(
-                      'Pending',
-                      pendingTasks.toString(),
-                      Colors.orange,
-                    ),
-                    const SizedBox(width: 12),
-                    _buildSummaryCard(
-                      'Completed',
-                      completedTasks.toString(),
-                      Colors.green,
-                    ),
-                  ],
+                Visibility(
+                  child: Row(
+                    children: [
+                      _buildSummaryCard(
+                        'Total Tasks',
+                        tasks.length.toString(),
+                        Colors.deepPurple,
+                      ),
+                      const SizedBox(width: 12),
+                      _buildSummaryCard(
+                        'Pending',
+                        pendingTasks.toString(),
+                        Colors.orange,
+                      ),
+                      const SizedBox(width: 12),
+                      _buildSummaryCard(
+                        'Completed',
+                        completedTasks.toString(),
+                        Colors.green,
+                      ),
+                    ],
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -182,7 +189,33 @@ DropdownButtonFormField<TaskPriority?>(
 },
                                 ),
                                 title: Text(task.title),
-                                subtitle: Text(task.description),
+                                subtitle: Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Text(task.description),
+
+    const SizedBox(height: 6),
+
+    Row(
+      children: [
+        const Icon(
+          Icons.calendar_today,
+          size: 14,
+          color: Colors.grey,
+        ),
+        const SizedBox(width: 6),
+        Text(
+          'Due: ${DateFormat('dd MMM yyyy').format(task.dueDate)}',
+          style: const TextStyle(
+            fontSize: 12,
+            color: Colors.grey,
+          ),
+        ),
+      ],
+    ),
+  ],
+),
                                trailing: PopupMenuButton<String>(
   onSelected: (value) async {
     if (value == 'edit') {

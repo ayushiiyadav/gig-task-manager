@@ -18,3 +18,6 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 final authStateProvider = StreamProvider((ref) {
   return ref.watch(authRepositoryProvider).authStateChanges;
 });
+final userNameProvider = StreamProvider<String?>((ref) {
+  return ref.watch(authRepositoryProvider).userName;
+});

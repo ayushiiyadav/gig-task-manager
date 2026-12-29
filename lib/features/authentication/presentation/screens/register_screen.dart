@@ -168,6 +168,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   try {
     await ref.read(authRepositoryProvider).signUp(
+      name: _nameController.text.trim(),
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );

@@ -18,19 +18,29 @@ class FirebaseAuthRepository implements AuthRepository {
     );
   }
 
-  @override
-  Future<AppUser?> signUp({
-    required String email,
-    required String password,
-  }) async {
-    final credential = await firebaseAuth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+ @override
+Future<AppUser?> signUp({
+  required String name,
+  required String email,
+  required String password,
+}) async {
+  final credential = await firebaseAuth.createUserWithEmailAndPassword(
+    email: email,
+    password: password,
+  );
 
-    return _mapUser(credential.user);
+  try {
+    await credential.user?.updateDisplayName(name);
+  } on FirebaseAuthException {
+    // Account ban chuka hai, sirf naam save nahi hua
   }
 
+  return _mapUser(credential.user);
+}
+
+@override
+Stream<String?> get userName =>
+    firebaseAuth.userChanges().map((user) => user?.displayName);
   @override
   Future<AppUser?> signIn({
     required String email,
